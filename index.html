@@ -238,6 +238,7 @@
 
   <footer>
     <button class="dir-btn" onclick="openDirectory()">📇 دليل صاغة الرمادي</button>
+    <a class="dir-btn" id="market-location-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;background:linear-gradient(135deg,#e8231a,#a8140e);box-shadow:0 4px 14px rgba(232,35,26,.3);">📍 موقع السوق</a>
     <span class="sep">•</span>
     <b>سوق الرمادي المركزي</b><span class="sep">•</span><span>أسعار السوق الرسمية</span><span class="sep">•</span><span>آخر تحديث: <span id="last-update">--:--:--</span></span>
   </footer>
@@ -406,6 +407,12 @@
     function escDir(str){
       return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
+    // تحقق أمني: يسمح فقط بروابط http/https الحقيقية، ويرفض أي محاولة حقن (javascript:, data:, vbscript: ...)
+    function safeUrl(url){
+      const u = String(url||'').trim();
+      if (/^https?:\/\//i.test(u)) return escDir(u);
+      return '#'; // أي شيء غير http/https يتحول لرابط فارغ آمن بدل تنفيذه
+    }
 
     function loadDirectory(){
       const body = document.getElementById('dir-body');
@@ -446,7 +453,7 @@
     // صف أزرار تواصل بلون وأيقونة موحّدة لكل نوع
     function dirBtnRow(items, cls, icon, urlKey, labelFallback){
       return (items||[]).filter(x => x && (x.url || x.number)).map(x => {
-        const href = urlKey === 'tel' ? `tel:${escDir(x.number)}` : escDir(x.url);
+        const href = urlKey === 'tel' ? `tel:${escDir(x.number).replace(/[^0-9+]/g,'')}` : safeUrl(x.url);
         const sub = urlKey === 'tel' ? x.number : (x.label ? 'فتح الرابط' : '');
         const target = urlKey === 'tel' ? '' : `target="_blank" rel="noopener noreferrer"`;
         return `<a class="dir-contact-btn ${cls}" href="${href}" ${target}>
@@ -464,8 +471,8 @@
       setText('dir-head-title', escDir(s.name||''));
 
       const phones = dirBtnRow(s.phones, 'dir-phone', DIR_ICONS.phone, 'tel', 'هاتف');
-      const locationArr = s.location ? [{ label: 'موقع الصياغ', url: s.location }] : [];
-      const location = dirBtnRow(locationArr, 'dir-location', DIR_ICONS.location, 'url', 'موقع الصياغ');
+      const locationArr = s.location ? [{ label: 'موقع ' + (s.name || 'المحل'), url: s.location }] : [];
+      const location = dirBtnRow(locationArr, 'dir-location', DIR_ICONS.location, 'url', 'موقع ' + (s.name || 'المحل'));
       const wa = dirBtnRow(s.whatsapp, 'dir-wa', DIR_ICONS.wa, 'url', 'واتساب');
       const ig = dirBtnRow(s.instagram, 'dir-ig', DIR_ICONS.ig, 'url', 'إنستغرام');
       const fb = dirBtnRow(s.facebook, 'dir-fb', DIR_ICONS.fb, 'url', 'فيسبوك');
@@ -493,8 +500,21 @@
       `;
     }
 
+    // جلب رابط موقع السوق العام مرة واحدة وتفعيل الزر إذا كان محفوظًا
+    function loadMarketLocationButton(){
+      database.ref('zamzam-company/market-location').once('value', snap => {
+        const d = snap.val();
+        const btn = document.getElementById('market-location-btn');
+        if (d && d.url && /^https?:\/\//i.test(d.url)){
+          btn.href = d.url;
+          btn.style.display = 'inline-block';
+        }
+      });
+    }
+
     updateClock(); setInterval(updateClock, 1000);
     fetchGoldPrice();
+    loadMarketLocationButton();
     setTimeout(() => location.reload(), 6*60*60*1000);
   </script>
 </body>
