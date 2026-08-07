@@ -151,8 +151,12 @@
 
 
   @media (max-aspect-ratio: 4/5){
+    html,body{height:auto;min-height:100dvh;min-height:100vh;overflow-y:auto;overflow-x:hidden;}
+    body{padding-bottom:10px;}
+    main{overflow-y:visible;}
+
     header{flex-direction:column;gap:12px;text-align:center;}
-    main{grid-template-columns:1fr;overflow-y:auto;}
+    main{grid-template-columns:1fr;}
 
     /* منع تداخل السعر والشارة والوحدة على شاشات الجوال الضيقة */
     .stat{flex-direction:column;align-items:flex-start;gap:4px;}
