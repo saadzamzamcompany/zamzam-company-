@@ -239,6 +239,7 @@
   <footer>
     <button class="dir-btn" onclick="openDirectory()">📇 دليل صاغة الرمادي</button>
     <a class="dir-btn" id="market-location-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;background:linear-gradient(135deg,#e8231a,#a8140e);box-shadow:0 4px 14px rgba(232,35,26,.3);">📍 موقع السوق</a>
+    <button class="dir-btn" onclick="shareRamadiApp()" style="background:linear-gradient(135deg,#0e8f88,#0a6f6a);box-shadow:0 4px 14px rgba(14,143,136,.3);">📤 مشاركة التطبيق</button>
     <span class="sep">•</span>
     <b>سوق الرمادي المركزي</b><span class="sep">•</span><span>أسعار السوق الرسمية</span><span class="sep">•</span><span>آخر تحديث: <span id="last-update">--:--:--</span></span>
   </footer>
@@ -501,6 +502,20 @@
     }
 
     // جلب رابط موقع السوق العام مرة واحدة وتفعيل الزر إذا كان محفوظًا
+    // مشاركة تطبيق سوق الرمادي عبر واتساب أو أي تطبيق آخر
+    async function shareRamadiApp(){
+      const shareText = 'سوق الرمادي المركزي لبيع وشراء الذهب 🥇\nتابع أسعار الذهب المباشرة من هنا:';
+      const shareUrl = window.location.href;
+      if (navigator.share){
+        try {
+          await navigator.share({ title: 'سوق الرمادي المركزي', text: shareText, url: shareUrl });
+        } catch(e){} // المستخدم لغى المشاركة، لا حاجة لأي إجراء
+      } else {
+        const msg = encodeURIComponent(shareText + '\n' + shareUrl);
+        window.open('https://wa.me/?text=' + msg, '_blank', 'noopener,noreferrer');
+      }
+    }
+
     function loadMarketLocationButton(){
       database.ref('zamzam-company/market-location').once('value', snap => {
         const d = snap.val();
