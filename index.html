@@ -21,9 +21,9 @@
   :root{
     --bg:#eef1f3; --card:#ffffff; --line:#dde2e6;
     --ink:#0f2130; --muted:#66757f;
-    --amber:#c8892c; --amber-bg:#fbf3e6;
-    --teal:#0e8f88; --teal-bg:#e6f6f5;
-    --indigo:#5b4b9e; --indigo-bg:#efecf8;
+    --amber:#c8892c; --amber-d:#a8701f; --amber-l:#e6c98a; --amber-bg:rgba(200,137,44,.08);
+    --teal:#0e8f88; --teal-d:#0a6f6a; --teal-l:#7fd4cf; --teal-bg:rgba(14,143,136,.08);
+    --indigo:#c23b95; --indigo-d:#a8237e; --indigo-l:#eaa3d4; --indigo-bg:rgba(194,59,149,.08);
     --up:#1f9d5c; --down:#d1453c;
     --title-red:#c8202c;
   }
@@ -37,7 +37,7 @@
     background:var(--card);border-bottom:1px solid var(--line);
   }
   .brand h1{font-weight:900;font-size:clamp(1.5rem,3vw,3rem);color:var(--title-red);letter-spacing:.3px;line-height:1.25;}
-  .brand small{display:block;font-size:clamp(.72rem,.85vw,.95rem);color:#8b9aa3;margin-top:6px;}
+  .brand small{display:block;font-size:clamp(.72rem,.85vw,.95rem);color:#0f2130;font-weight:700;margin-top:6px;}
 
   .hdr-right{display:flex;align-items:center;gap:16px;}
   .live-pill{
@@ -49,16 +49,16 @@
   @keyframes ring{0%{opacity:.7;transform:scale(.6);}100%{opacity:0;transform:scale(1.6);}}
 
   .market-pill{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;font-weight:800;font-size:clamp(.75rem,.9vw,1rem);}
-  .market-pill.open{background:#e6f0fb;color:#1958a8;}
-  .market-pill.closed{background:#fbe8e6;color:#b32e23;}
+  .market-pill.open{background:var(--teal-bg);color:var(--teal);}
+  .market-pill.closed{background:rgba(209,69,60,.08);color:var(--down);}
   .market-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-  .market-pill.open .market-dot{background:#1958a8;box-shadow:0 0 8px rgba(25,88,168,.6);}
-  .market-pill.closed .market-dot{background:#b32e23;box-shadow:0 0 8px rgba(179,46,35,.6);}
+  .market-pill.open .market-dot{background:var(--teal);box-shadow:0 0 6px var(--teal);}
+  .market-pill.closed .market-dot{background:var(--down);box-shadow:0 0 6px var(--down);}
 
   .clock-card{text-align:left;}
   .clock-time{font-weight:800;font-size:clamp(1.3rem,2.2vw,2rem);color:var(--ink);direction:ltr;font-variant-numeric:tabular-nums;}
   .clock-info{font-size:clamp(.72rem,.85vw,.95rem);color:var(--muted);margin-top:2px;}
-  .clock-info b{color:var(--indigo);}
+  .clock-info b{color:var(--amber);}
 
   .ounce-band{
     flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,30px);
@@ -68,41 +68,46 @@
   .ounce-band .lbl{color:var(--muted);font-weight:600;font-size:clamp(.85rem,1vw,1.1rem);}
   .ounce-band .val{font-weight:900;font-size:clamp(1.5rem,2.6vw,2.4rem);color:var(--ink);direction:ltr;}
   .chg{font-weight:800;font-size:clamp(.85rem,1vw,1.15rem);padding:4px 12px;border-radius:20px;direction:ltr;}
-  .chg.up{color:var(--up);background:rgba(31,157,92,.1);}
-  .chg.down{color:var(--down);background:rgba(209,69,60,.1);}
+  .chg.up{color:var(--up);background:rgba(31,157,92,.08);}
+  .chg.down{color:var(--down);background:rgba(209,69,60,.08);}
 
   main{
     flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);
     gap:clamp(14px,1.8vw,26px);padding:clamp(16px,2.2vh,30px) clamp(22px,3vw,50px);
   }
   .card{
-    background:var(--card);border-radius:20px;border:1px solid var(--line);
-    box-shadow:0 6px 24px rgba(15,33,48,.05);
-    display:flex;flex-direction:column;min-height:0;overflow:hidden;
+    background:var(--card);border-radius:18px;padding:5px;
+    box-shadow:0 6px 20px rgba(15,33,48,.06);
+    display:flex;flex-direction:column;min-height:0;
   }
-  .card.sell{--accent:var(--amber);--accent-d:#a8701f;}
-  .card.gulf{--accent:var(--teal);--accent-d:#0a6f6a;}
-  .card.iraqi{--accent:var(--indigo);--accent-d:#463a7d;}
+  .card.sell{border:1.5px solid var(--amber);--accent:var(--amber);--accent-d:var(--amber-d);--accent-l:var(--amber-l);}
+  .card.gulf{border:1.5px solid var(--teal);--accent:var(--teal);--accent-d:var(--teal-d);--accent-l:var(--teal-l);}
+  .card.iraqi{border:1.5px solid var(--indigo);--accent:var(--indigo);--accent-d:var(--indigo-d);--accent-l:var(--indigo-l);}
+
+  .card-inner{border-radius:13px;overflow:hidden;position:relative;flex:1;display:flex;flex-direction:column;min-height:0;}
+  .card-inner::before{content:'';position:absolute;inset:3px;border-radius:9px;border:1px solid var(--accent-l);pointer-events:none;z-index:2;}
 
   .card-head{
-    flex-shrink:0;padding:clamp(12px,1.8vh,20px) clamp(16px,1.8vw,22px);
+    flex-shrink:0;padding:clamp(10px,1.5vh,16px) clamp(14px,1.6vw,20px);
     background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;
+    text-align:center;position:relative;z-index:1;
   }
-  .card-title{font-weight:800;font-size:clamp(1.05rem,1.5vw,1.55rem);}
-  .card-sub{font-size:clamp(.68rem,.8vw,.85rem);opacity:.88;font-weight:500;margin-top:2px;}
+  .card-title{font-weight:800;font-size:clamp(.92rem,1.25vw,1.2rem);letter-spacing:.3px;}
+  .card-sub{font-size:clamp(.65rem,.78vw,.82rem);color:rgba(255,255,255,.85);font-weight:500;margin-top:3px;}
 
-  .card-body{padding:clamp(6px,1vh,12px) clamp(16px,1.8vw,22px);display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;}
-  .stat{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:clamp(8px,1.4vh,18px) 0;}
-  .stat + .stat{border-top:1px dashed var(--line);}
-  .stat .sl{font-size:clamp(.76rem,.9vw,1rem);color:var(--muted);font-weight:600;flex-shrink:0;}
-  .stat .sv-wrap{text-align:left;direction:ltr;white-space:nowrap;}
-  .stat .sv{font-weight:900;font-size:clamp(1.55rem,2.8vw,2.7rem);color:var(--ink);line-height:1.05;}
-  .stat .su{font-size:clamp(.68rem,.8vw,.85rem);color:var(--muted);font-weight:600;margin-right:3px;}
-  .pct-badge{display:inline-flex;align-items:center;gap:2px;font-size:clamp(.62rem,.72vw,.78rem);font-weight:800;padding:2px 7px;border-radius:10px;margin-left:2px;}
-  .pct-badge.up{color:#1f9d5c;background:#e6f7ee;}
-  .pct-badge.down{color:#d1453c;background:#fdeceb;}
-  .sv.trend-up{color:#1f9d5c;transition:color .4s ease;}
-  .sv.trend-down{color:#d1453c;transition:color .4s ease;}
+  .card-body{padding:clamp(10px,1.6vh,16px) clamp(14px,1.6vw,20px) clamp(14px,2vh,20px);display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;gap:clamp(8px,1.2vh,14px);position:relative;z-index:1;}
+  .stat{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);}
+  .stat-half{flex:1;padding:clamp(8px,1.3vh,14px) 6px;text-align:center;}
+  .stat-half + .stat-half{border-right:1px solid var(--line);}
+  .stat .sl{display:block;font-size:clamp(.66rem,.78vw,.82rem);color:var(--muted);font-weight:600;margin-bottom:5px;}
+  .stat .sv-wrap{display:flex;flex-direction:column;align-items:center;direction:ltr;}
+  .stat .sv{font-weight:900;font-size:clamp(1.15rem,2vw,1.9rem);color:var(--accent);line-height:1.05;}
+  .stat .su{font-size:clamp(.6rem,.7vw,.75rem);color:var(--muted);font-weight:600;margin-top:2px;}
+  .pct-badge{display:inline-flex;align-items:center;gap:2px;font-size:clamp(.58rem,.68vw,.72rem);font-weight:800;padding:1px 6px;border-radius:10px;margin-bottom:3px;}
+  .pct-badge.up{color:var(--up);background:rgba(31,157,92,.1);}
+  .pct-badge.down{color:var(--down);background:rgba(209,69,60,.1);}
+  .sv.trend-up{color:var(--up) !important;transition:color .4s ease;}
+  .sv.trend-down{color:var(--down) !important;transition:color .4s ease;}
 
   footer{
     flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
@@ -157,6 +162,9 @@
   .dir-web{background:linear-gradient(135deg,#0e8f88,#0a6f6a);}
   .dir-location{background:linear-gradient(135deg,#e8231a,#a8140e);}
   .dir-empty-note{color:var(--muted);font-size:.85rem;text-align:center;padding:10px;}
+  .theft-note{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-radius:14px;padding:14px 16px;margin-bottom:16px;text-align:right;}
+  .theft-note b{color:#c0392b;display:block;margin-bottom:6px;font-size:.9rem;}
+  .theft-note p{color:var(--ink);font-size:.82rem;line-height:1.9;}
 
   @media (max-aspect-ratio: 4/5){
     .dir-btn-grid{grid-template-columns:1fr;}
@@ -170,12 +178,6 @@
 
     header{flex-direction:column;gap:12px;text-align:center;}
     main{grid-template-columns:1fr;}
-
-    /* منع تداخل السعر والشارة والوحدة على شاشات الجوال الضيقة */
-    .stat{flex-direction:column;align-items:flex-start;gap:4px;}
-    .stat .sv-wrap{width:100%;text-align:right;white-space:normal;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
-    .stat .sv{font-size:clamp(1.6rem,7vw,2.2rem);}
-    .pct-badge{order:-1;}
   }
 </style>
 </head>
@@ -186,7 +188,7 @@
   <header>
     <div class="brand">
       <h1>سوق الرمادي المركزي لبيع وشراء الذهب</h1>
-      <small>الأنبار — الرمادي — سوق الصاغة المركزي</small>
+      <small>العنوان : الأنبار-الرمادي-سوق صاغة الرمادي المركزي</small>
     </div>
     <div class="hdr-right">
       <div class="market-pill" id="market-status"><span class="market-dot" id="market-dot"></span><span id="market-text">--</span></div>
@@ -206,35 +208,46 @@
 
   <main>
     <div class="card sell">
-      <div class="card-head">
-        <div class="card-title">بيع المصوغات</div>
-        <div class="card-sub">بدون أجور الصياغة</div>
-      </div>
-      <div class="card-body">
-        <div class="stat"><span class="sl">سعر الغرام</span><span class="sv-wrap"><span class="pct-badge" id="sell-gram-badge" style="display:none;"></span><span class="sv" id="sell-gram">--</span><span class="su">دينار</span></span></div>
-        <div class="stat"><span class="sl">سعر المثقال (٥ غرام)</span><span class="sv-wrap"><span class="pct-badge" id="sell-mithqal-badge" style="display:none;"></span><span class="sv" id="sell-mithqal">--</span><span class="su">دينار</span></span></div>
+      <div class="card-inner">
+        <div class="card-head">
+          <div class="card-title">سعر بيع المصوغات بدون اجور</div>
+        </div>
+        <div class="card-body">
+          <div class="stat">
+            <div class="stat-half"><span class="sl">الغرام</span><div class="sv-wrap"><span class="pct-badge" id="sell-gram-badge" style="display:none;"></span><span class="sv" id="sell-gram">--</span><span class="su">دينار</span></div></div>
+            <div class="stat-half"><span class="sl">المثقال (٥غ)</span><div class="sv-wrap"><span class="pct-badge" id="sell-mithqal-badge" style="display:none;"></span><span class="sv" id="sell-mithqal">--</span><span class="su">دينار</span></div></div>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="card gulf">
-      <div class="card-head">
-        <div class="card-title">شراء الكسر الخليجي</div>
-        <div class="card-sub">أسعار الشراء المباشر</div>
-      </div>
-      <div class="card-body">
-        <div class="stat"><span class="sl">سعر الغرام</span><span class="sv-wrap"><span class="pct-badge" id="gulf-gram-badge" style="display:none;"></span><span class="sv" id="gulf-gram">--</span><span class="su">دينار</span></span></div>
-        <div class="stat"><span class="sl">سعر المثقال (٥ غرام)</span><span class="sv-wrap"><span class="pct-badge" id="gulf-mithqal-badge" style="display:none;"></span><span class="sv" id="gulf-mithqal">--</span><span class="su">دينار</span></span></div>
+      <div class="card-inner">
+        <div class="card-head">
+          <div class="card-title">سعر شراء الكسر الخليجي</div>
+          <div class="card-sub">أسعار الشراء المباشر</div>
+        </div>
+        <div class="card-body">
+          <div class="stat">
+            <div class="stat-half"><span class="sl">الغرام</span><div class="sv-wrap"><span class="pct-badge" id="gulf-gram-badge" style="display:none;"></span><span class="sv" id="gulf-gram">--</span><span class="su">دينار</span></div></div>
+            <div class="stat-half"><span class="sl">المثقال (٥غ)</span><div class="sv-wrap"><span class="pct-badge" id="gulf-mithqal-badge" style="display:none;"></span><span class="sv" id="gulf-mithqal">--</span><span class="su">دينار</span></div></div>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="card iraqi">
-      <div class="card-head">
-        <div class="card-title">شراء الكسر العراقي</div>
-        <div class="card-sub">أسعار الشراء المباشر</div>
-      </div>
-      <div class="card-body">
-        <div class="stat"><span class="sl">سعر الغرام</span><span class="sv-wrap"><span class="pct-badge" id="iraqi-gram-badge" style="display:none;"></span><span class="sv" id="iraqi-gram">--</span><span class="su">دينار</span></span></div>
-        <div class="stat"><span class="sl">سعر المثقال (٥ غرام)</span><span class="sv-wrap"><span class="pct-badge" id="iraqi-mithqal-badge" style="display:none;"></span><span class="sv" id="iraqi-mithqal">--</span><span class="su">دينار</span></span></div>
+      <div class="card-inner">
+        <div class="card-head">
+          <div class="card-title">سعر شراء الكسر العراقي</div>
+          <div class="card-sub">أسعار الشراء المباشر</div>
+        </div>
+        <div class="card-body">
+          <div class="stat">
+            <div class="stat-half"><span class="sl">الغرام</span><div class="sv-wrap"><span class="pct-badge" id="iraqi-gram-badge" style="display:none;"></span><span class="sv" id="iraqi-gram">--</span><span class="su">دينار</span></div></div>
+            <div class="stat-half"><span class="sl">المثقال (٥غ)</span><div class="sv-wrap"><span class="pct-badge" id="iraqi-mithqal-badge" style="display:none;"></span><span class="sv" id="iraqi-mithqal">--</span><span class="su">دينار</span></div></div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -243,6 +256,7 @@
     <button class="dir-btn" onclick="openDirectory()">📇 دليل صاغة الرمادي</button>
     <a class="dir-btn" id="market-location-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;background:linear-gradient(135deg,#e8231a,#a8140e);box-shadow:0 4px 14px rgba(232,35,26,.3);">📍 موقع السوق</a>
     <button class="dir-btn" onclick="shareRamadiApp()" style="background:linear-gradient(135deg,#0e8f88,#0a6f6a);box-shadow:0 4px 14px rgba(14,143,136,.3);">📤 مشاركة التطبيق</button>
+    <button class="dir-btn" onclick="openTheftReport()" style="background:linear-gradient(135deg,#c0392b,#7c1f16);box-shadow:0 4px 14px rgba(192,57,43,.35);">🚨 للإبلاغ عن المسروقات</button>
     <span class="sep">•</span>
     <b>سوق الرمادي المركزي</b><span class="sep">•</span><span>أسعار السوق الرسمية</span><span class="sep">•</span><span>آخر تحديث: <span id="last-update">--:--:--</span></span>
   </footer>
@@ -254,6 +268,18 @@
         <button class="dir-close" onclick="closeDirectory()">✕</button>
       </div>
       <div class="dir-body" id="dir-body">
+        <div class="dir-loading">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dir-overlay" id="theft-overlay" onclick="if(event.target===this) closeTheftReport()">
+    <div class="dir-modal">
+      <div class="dir-head" style="background:linear-gradient(135deg,#c0392b,#7c1f16);">
+        <div class="t"><button class="dir-back" id="theft-back-btn" onclick="showTheftGrid()">→ رجوع</button><span id="theft-head-title">🚨 الإبلاغ عن المسروقات</span></div>
+        <button class="dir-close" onclick="closeTheftReport()">✕</button>
+      </div>
+      <div class="dir-body" id="theft-body">
         <div class="dir-loading">جاري التحميل...</div>
       </div>
     </div>
@@ -395,7 +421,7 @@
 
       const pill = document.getElementById('market-status');
       pill.className = 'market-pill ' + (isOpen ? 'open' : 'closed');
-      setText('market-text', isFriday ? 'إجازة الجمعة' : (isOpen ? 'السوق مفتوح' : 'السوق مغلق'));
+      setText('market-text', isFriday ? 'يوم الجمعة السوق مغلق' : (isOpen ? 'السوق مفتوح' : 'السوق مغلق'));
     }
 
     // ===== دليل الصياغ =====
@@ -506,6 +532,98 @@
 
     // جلب رابط موقع السوق العام مرة واحدة وتفعيل الزر إذا كان محفوظًا
     // مشاركة تطبيق سوق الرمادي عبر واتساب أو أي تطبيق آخر
+    // ===== الإبلاغ عن المسروقات =====
+    let _theftShops = [];
+
+    function openTheftReport(){
+      document.getElementById('theft-overlay').style.display = 'flex';
+      loadTheftShops();
+    }
+    function closeTheftReport(){
+      document.getElementById('theft-overlay').style.display = 'none';
+    }
+
+    function loadTheftShops(){
+      const body = document.getElementById('theft-body');
+      body.innerHTML = '<div class="dir-loading">جاري التحميل...</div>';
+      database.ref('zamzam-company/goldsmiths-directory').once('value', snap => {
+        const data = snap.val();
+        _theftShops = data ? Object.values(data) : [];
+        showTheftGrid();
+      });
+    }
+
+    function showTheftGrid(){
+      document.getElementById('theft-back-btn').style.display = 'none';
+      setText('theft-head-title', '🚨 الإبلاغ عن المسروقات');
+      const body = document.getElementById('theft-body');
+      body.style.display = 'grid';
+      if (!_theftShops.length){ body.innerHTML = '<div class="dir-loading">لا توجد محلات مضافة بعد بالدليل</div>'; return; }
+      body.innerHTML = `
+        <div style="grid-column:1/-1;" class="theft-note">
+          <b>⚠️ اختر المحل أدناه للإبلاغ</b>
+          <p>حدد المحل المعني، وراح تظهر لك طريقة تواصل مباشرة (واتساب أو اتصال) لإرسال بلاغك.</p>
+        </div>
+      ` + _theftShops.map((s, i) => `
+        <div class="dir-card" onclick="showTheftDetail(${i})">
+          ${s.imageUrl ? `<img class="dir-img" src="${escDir(s.imageUrl)}" alt="${escDir(s.name||'')}">` : `<div class="dir-img-fallback">🏪</div>`}
+          <div class="dir-card-name">${escDir(s.name||'')}</div>
+        </div>
+      `).join('');
+    }
+
+    // تحويل رقم هاتف عراقي محلي (07xxxxxxxxx) إلى صيغة رابط واتساب دولية
+    function phoneToWaLink(number, message){
+      let digits = String(number||'').replace(/[^0-9]/g,'');
+      if (digits.startsWith('0')) digits = '964' + digits.slice(1);
+      if (!digits) return null;
+      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
+    }
+
+    function showTheftDetail(i){
+      const s = _theftShops[i];
+      if (!s) return;
+      document.getElementById('theft-back-btn').style.display = 'inline-block';
+      setText('theft-head-title', escDir(s.name||''));
+
+      const reportMsg = `🚨 بلاغ عن مسروقات - سوق الرمادي المركزي\nالمحل: ${s.name||''}\nأرغب بالإبلاغ عن قطعة ذهبية مسروقة، وسأرسل التفاصيل والصورة (إن وجدت) بهذه المحادثة.`;
+
+      const phones = (s.phones||[]).filter(p => p && p.number).map(p => {
+        const waLink = phoneToWaLink(p.number, reportMsg);
+        const waBtn = waLink ? `<a class="dir-contact-btn dir-wa" href="${safeUrl(waLink)}" target="_blank" rel="noopener noreferrer">
+          <span class="ic">${DIR_ICONS.wa}</span>
+          <span class="tx"><b>واتساب ${escDir(p.label||'')}</b><small>إرسال بلاغ</small></span>
+        </a>` : '';
+        const callBtn = `<a class="dir-contact-btn dir-phone" href="tel:${escDir(p.number).replace(/[^0-9+]/g,'')}">
+          <span class="ic">${DIR_ICONS.phone}</span>
+          <span class="tx"><b>اتصال ${escDir(p.label||'')}</b><small dir="ltr">${escDir(p.number)}</small></span>
+        </a>`;
+        return waBtn + callBtn;
+      }).join('');
+
+      const body = document.getElementById('theft-body');
+      body.style.display = 'block';
+      body.innerHTML = `
+        <div class="dir-detail">
+          <div class="dir-detail-head">
+            ${s.imageUrl ? `<img class="dir-detail-img" src="${escDir(s.imageUrl)}" alt="${escDir(s.name||'')}">` : `<div class="dir-img-fallback" style="width:110px;height:110px;border-radius:20px;">🏪</div>`}
+            <div class="dir-detail-name">${escDir(s.name||'')}</div>
+          </div>
+
+          <div class="theft-note">
+            <b>📋 كيف تسوي بلاغك جدي وسريع؟</b>
+            <p>
+              📸 إذا عندك صورة للقطعة المسروقة، أرفقها مباشرة بالمحادثة.<br>
+              📝 اذكر أكبر قدر من التفاصيل: الوزن، الشكل، أي علامة مميزة، ومتى ووين صارت السرقة إن أمكن.<br>
+              ⏱️ كل ما كان بلاغك أوضح، كل ما كان تعامل المحل معه أسرع وأجدى.
+            </p>
+          </div>
+
+          ${phones ? `<div class="dir-sec-title">📞 تواصل مباشر للإبلاغ</div><div class="dir-btn-grid">${phones}</div>` : `<div class="dir-empty-note">ما فيه رقم تواصل مسجل لهذا المحل حاليًا</div>`}
+        </div>
+      `;
+    }
+
     async function shareRamadiApp(){
       const shareText = 'سوق الرمادي المركزي لبيع وشراء الذهب 🥇\nتابع أسعار الذهب المباشرة من هنا:';
       const shareUrl = window.location.href;
