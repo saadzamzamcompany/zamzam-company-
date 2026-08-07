@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -154,6 +153,12 @@
   @media (max-aspect-ratio: 4/5){
     header{flex-direction:column;gap:12px;text-align:center;}
     main{grid-template-columns:1fr;overflow-y:auto;}
+
+    /* منع تداخل السعر والشارة والوحدة على شاشات الجوال الضيقة */
+    .stat{flex-direction:column;align-items:flex-start;gap:4px;}
+    .stat .sv-wrap{width:100%;text-align:right;white-space:normal;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+    .stat .sv{font-size:clamp(1.6rem,7vw,2.2rem);}
+    .pct-badge{order:-1;}
   }
 </style>
 </head>
@@ -341,7 +346,7 @@
       }catch(e){
         if (lastOuncePrice){ setText('ounce-price', '$' + lastOuncePrice.toFixed(2) + ' (محفوظ)'); calculatePrices(lastOuncePrice); }
       }
-      setTimeout(fetchGoldPrice, 1000); // كل ثانية — نفس المعدل الحقيقي المستخدم في تطبيق زمزم
+      setTimeout(fetchGoldPrice, 2000); // كل ثانيتين — لتخفيف الحمل عن نفس مصدر تطبيق زمزم
     }
 
     function updateClock(){
