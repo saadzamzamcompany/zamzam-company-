@@ -162,7 +162,6 @@ button{font-family:inherit}
 .center-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center;padding:20px}
 .box{background:#1a1a1a;border:2px solid var(--gold);border-radius:20px;padding:24px;width:100%;max-width:380px;text-align:center}
 .box input,.box textarea{width:100%;padding:11px 14px;border-radius:10px;border:2px solid #2a2a2a;background:#111;color:#fff;font-size:14px;margin-bottom:10px;text-align:right;font-family:inherit}
-.star-btn{background:none;border:none;font-size:40px;cursor:pointer;color:#2a2a2a;transition:all .2s;padding:2px}
 </style>
 </head>
 <body>
@@ -239,24 +238,6 @@ button{font-family:inherit}
   </div>
 </div>
 
-<!-- التقييم -->
-<div class="center-modal" id="review-modal" style="z-index:600">
-  <div class="box" style="max-height:95vh;overflow-y:auto">
-    <div style="font-size:38px">⭐</div>
-    <h2 style="color:var(--gold);font-size:20px;margin:6px 0">قيّم تجربتك معنا</h2>
-    <p style="color:#888;font-size:13px;margin-bottom:12px">رأيك يساعدنا على التطوير والتحسين</p>
-    <div id="review-stars-error" style="display:none;color:#ff4444;font-size:12px;margin-bottom:8px">⚠️ يرجى تحديد عدد النجوم أولاً</div>
-    <div style="display:flex;justify-content:center;gap:6px;margin-bottom:12px">
-      <button class="star-btn" id="star-1" onclick="setStars(1)">★</button><button class="star-btn" id="star-2" onclick="setStars(2)">★</button><button class="star-btn" id="star-3" onclick="setStars(3)">★</button><button class="star-btn" id="star-4" onclick="setStars(4)">★</button><button class="star-btn" id="star-5" onclick="setStars(5)">★</button>
-    </div>
-    <input id="rev-name" type="text" placeholder="الاسم (مطلوب)">
-    <input id="rev-phone" type="tel" placeholder="رقم الهاتف (اختياري)">
-    <textarea id="rev-msg" rows="3" placeholder="اكتب تقييمك 💛 (مطلوب)"></textarea>
-    <button class="save-btn" style="margin-top:0" onclick="submitReview()">إرسال التقييم ✨</button>
-    <button id="later-btn" class="save-btn alt" style="background:transparent;border:1px solid #333;color:#666" onclick="closeLater()">لاحقاً</button>
-  </div>
-</div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
@@ -281,6 +262,13 @@ const DEFAULT_SHOP = 'my-shop';
 /* ===================================================================== */
 const SHOP_ID = ((new URLSearchParams(location.search).get('shop') || DEFAULT_SHOP).replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase()) || DEFAULT_SHOP;
 const ROOT = 'shops/' + SHOP_ID;
+const USER_SUFFIX = '@shop.app';
+const SHOP_USER = SHOP_ID + USER_SUFFIX;
+function canWrite() {
+  if (_authUser && (_authUser.email || '').toLowerCase() === SHOP_USER) return true;
+  alert('هذا الحساب لا يملك صلاحية هذا المحل.\nسجّل الدخول بحساب المحل: ' + SHOP_USER + '\n(الحالي: ' + ((_authUser && _authUser.email) || 'لا يوجد') + ')');
+  return false;
+}
 const APP_URL = location.href.split('#')[0];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -583,10 +571,10 @@ const PRICE_TEXT = [['sellLabel', 'اسم زر البيع', 'text'], ['buy1Label
 const PRICE_ADJ = [['sellAdj', 'sellSign', '🥇 بيع المصوغات', 'var(--gold)', 'تعديل على سعر الأونصة بالدولار (+ أو -)'], ['buy1Adj', 'buy1Sign', '🛒 الشراء الأول', '#60a5fa', 'تعديل على سعر الغرام بالدولار (+ أو -)'], ['buy2Extra', 'buy2Sign', '🛒 الشراء الثاني', '#4CAF50', 'الفرق عن سعر الشراء الأول بالعملة المحلية (+ أو -)']];
 let _pendingLogo;
 const secHTML = (id, title, color, inner) => `<div class="settings-section" style="border-color:${color}"><h3 style="color:${color}" onclick="toggleSec('${id}')"><span>${title}</span><span class="arrow" id="${id}-arrow" style="color:${color}">▼</span></h3><div class="sec-body" id="${id}">${inner}</div></div>`;
-function toggleSec(id) { const b = $(id), open = b.style.display === 'block'; b.style.display = open ? 'none' : 'block'; $(id + '-arrow').style.transform = open ? '' : 'rotate(180deg)'; if (id === 'sec-reviews' && !open) loadReviews(); }
+function toggleSec(id) { const b = $(id), open = b.style.display === 'block'; b.style.display = open ? 'none' : 'block'; $(id + '-arrow').style.transform = open ? '' : 'rotate(180deg)'; }
 
 function buildSettings() {
-  let info = `<div class="shop-id">معرّف هذا المحل: <b style="color:var(--gold)">${esc(SHOP_ID)}</b><br>رابط المحل: ${esc(APP_URL)}<br>لإنشاء محل جديد استعمل نفس الملف مع <b>?shop=اسم-جديد</b> في آخر الرابط.</div>
+  let info = `<div class="shop-id">معرّف هذا المحل: <b style="color:var(--gold)">${esc(SHOP_ID)}</b><br>رابط المحل: ${esc(APP_URL)}<br>اسم المستخدم المطلوب لهذا المحل: <b style="color:var(--gold)">${esc(SHOP_USER)}</b><br>المسجّل حالياً: <b id="cur-user">-</b><br>لإنشاء محل جديد استعمل نفس الملف مع <b>?shop=اسم-جديد</b> في آخر الرابط.</div>
   <div class="input-group"><label>شعار المحل (اختياري)</label><div class="logo-row"><img id="inf-logo-prev" alt=""><div style="flex:1"><input type="file" id="inf-logo" accept="image/*"><button class="mini-btn" style="margin-top:8px" onclick="removeLogo()">حذف الشعار</button></div></div></div>`;
   INFO_FIELDS.forEach(([k, l, t, ph]) => {
     if (t === 'checkbox') info += `<div class="input-group chk"><label><input type="checkbox" id="inf-${k}">${l}</label></div>`;
@@ -601,7 +589,6 @@ function buildSettings() {
   pr += `<button class="save-btn" onclick="savePrice()">💾 حفظ وتطبيق</button>`;
 
   let h = secHTML('sec-info', '🏪 معلومات المحل', 'var(--gold)', info) + secHTML('sec-price', '💵 اعدادات الأسعار', 'var(--gold)', pr);
-  h += secHTML('sec-reviews', '⭐ تقييمات الزوار', 'var(--gold)', `<div id="reviews-list"></div><button class="mini-btn" style="width:100%;margin-top:10px" onclick="localStorage.removeItem('${LSK('visits')}');localStorage.removeItem('${LSK('reviewed')}');showToast('تم إعادة تعيين عداد التقييم')">🔄 إعادة تعيين عداد التقييم</button>`);
   $('settings-body').innerHTML = h;
 }
 let _settingsOpen = false;
@@ -624,21 +611,23 @@ async function saveInfo() {
   const o = {};
   INFO_FIELDS.forEach(([k, , t]) => { const el = $('inf-' + k); o[k] = t === 'checkbox' ? el.checked : el.value.trim(); });
   if (!o.name) { alert('اسم المحل مطلوب'); return; }
+  if (!canWrite()) return;
   o.logo = _pendingLogo !== undefined ? _pendingLogo : (INFO.logo || ''); o.updatedAt = Date.now();
-  try { await db.ref(ROOT + '/info').set(o); } catch (e) { alert('تعذّر الحفظ: تأكد من تسجيل الدخول وصلاحيات Firebase'); return; }
+  try { await db.ref(ROOT + '/info').set(o); } catch (e) { alert('تعذّر الحفظ: ' + (e.code || e.message) + '\nأضف قواعد المحلات (shops) في Firebase Rules'); return; }
   INFO = Object.assign({}, DEFAULT_INFO, o); lsSet('info', INFO); applyInfo(); renderPriceTabs(); fillInfoForm(); showToast('✅ تم حفظ معلومات المحل');
 }
 async function savePrice() {
+  if (!canWrite()) return;
   PRICE_TEXT.forEach(([k, , t]) => { const v = $('pr-' + k).value.trim(); PRICE[k] = t === 'number' ? (parseFloat(v) || DEFAULT_PRICE[k]) : (v || DEFAULT_PRICE[k]); });
   PRICE_ADJ.forEach(([k]) => PRICE[k] = parseFloat($('pr-' + k).value) || 0);
-  try { await db.ref(ROOT + '/settings').set(Object.assign({}, PRICE, { updatedAt: Date.now() })); } catch (e) { alert('تعذّر الحفظ: تأكد من تسجيل الدخول'); return; }
+  try { await db.ref(ROOT + '/settings').set(Object.assign({}, PRICE, { updatedAt: Date.now() })); } catch (e) { alert('تعذّر الحفظ: ' + (e.code || e.message) + '\nأضف قواعد المحلات (shops) في Firebase Rules'); return; }
   lsSet('price', PRICE); renderPriceTabs(); renderAbout(); showToast('✅ تم الحفظ بنجاح');
   setTimeout(() => { closeSettings(); showPage('prices'); }, 400);
 }
 let _authUser = null;
 auth.onAuthStateChanged(u => { _authUser = u; });
 function openSettings() {
-  if (_authUser) { _settingsOpen = true; fillInfoForm(); fillPriceForm(); $('settingsPanel').classList.add('active'); $('overlay').classList.add('active'); }
+  if (_authUser) { _settingsOpen = true; $('cur-user').textContent = _authUser.email || '-'; fillInfoForm(); fillPriceForm(); $('settingsPanel').classList.add('active'); $('overlay').classList.add('active'); }
   else $('auth-modal').style.display = 'flex';
 }
 function closeAuthModal() { $('auth-modal').style.display = 'none'; $('auth-error').textContent = ''; $('auth-email').value = ''; $('auth-password').value = ''; }
@@ -659,37 +648,6 @@ document.addEventListener('change', async e => {
 });
 
 /* =====================================================================
-   التقييمات
-   ===================================================================== */
-let stars = 0;
-function checkVisitCount() {
-  try { if (lsGet('reviewed', 0) === 1) return; const c = (lsGet('visits', 0) || 0) + 1; lsSet('visits', c); if (c >= 10) setTimeout(openReviewModal, 1500); } catch (e) {}
-}
-function openReviewModal() {
-  if (lsGet('reviewed', 0) === 1) return; $('review-modal').style.display = 'flex';
-  if (lsGet('laterUsed', 0) === 1) $('later-btn').style.display = 'none';
-}
-function closeLater() { $('review-modal').style.display = 'none'; lsSet('laterUsed', 1); }
-function setStars(n) { stars = n; for (let i = 1; i <= 5; i++) { const s = $('star-' + i); s.style.color = i <= n ? '#FFD700' : '#2a2a2a'; } $('review-stars-error').style.display = 'none'; }
-async function submitReview() {
-  const name = $('rev-name').value.trim(), phone = $('rev-phone').value.trim(), msg = $('rev-msg').value.trim(); let ok = true;
-  if (!stars) { $('review-stars-error').style.display = 'block'; ok = false; }
-  [['rev-name', name], ['rev-msg', msg]].forEach(([id, v]) => { $(id).style.borderColor = v ? '#2a2a2a' : '#ff4444'; if (!v) ok = false; });
-  if (!ok) return;
-  try {
-    await db.ref(ROOT + '/reviews').push({ name, phone: phone || '---', msg, stars, date: new Date().toLocaleDateString('ar-IQ'), time: new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) });
-    lsSet('reviewed', 1); $('review-modal').style.display = 'none'; showToast('💛 شكراً لتقييمك!');
-  } catch (e) { alert('حدث خطأ، حاول مجدداً'); }
-}
-function loadReviews() {
-  const box = $('reviews-list'); box.innerHTML = '<div style="text-align:center;color:#555;padding:16px">جاري التحميل...</div>';
-  db.ref(ROOT + '/reviews').once('value', s => {
-    const d = s.val(); if (!d) { box.innerHTML = '<div style="text-align:center;color:#555;padding:16px">لا توجد تقييمات بعد</div>'; return; }
-    box.innerHTML = Object.values(d).reverse().map(r => `<div style="background:#111;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #222"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="font-size:13px;color:var(--gold)">${esc(r.name)}</b><span>${'⭐'.repeat(+r.stars || 0)}</span></div><div style="color:#ccc;font-size:13px;line-height:1.5;margin-bottom:8px">"${esc(r.msg)}"</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>${r.phone !== '---' ? '📱 ' + esc(r.phone) : ''}</span><span>${esc(r.date)} - ${esc(r.time)}</span></div></div>`).join('');
-  }, () => { box.innerHTML = '<div style="text-align:center;color:#ff6b6b;padding:16px">تعذّر تحميل التقييمات</div>'; });
-}
-
-/* =====================================================================
    التشغيل
    ===================================================================== */
 buildSettings();
@@ -706,7 +664,6 @@ db.ref(ROOT + '/settings').on('value', s => {
 });
 setTimeout(() => { const s = $('splash'); s.classList.add('hide'); setTimeout(() => s.style.display = 'none', 800); }, 2500);
 fetchGoldPrice();
-checkVisitCount();
 trackViews();
 trackOnlineUsers();
 updateDateTime(); setInterval(updateDateTime, 10000);
